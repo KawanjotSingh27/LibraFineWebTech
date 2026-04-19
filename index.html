@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LibraFine — Library Fine Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Background Texture -->
+  <div class="bg-texture"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">📚</span>
+      <div>
+        <div class="logo-title">LibraFine</div>
+        <div class="logo-sub">Library Management</div>
+      </div>
+    </div>
+    <nav>
+      <a class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span>🏛</span> Dashboard
+      </a>
+      <a class="nav-link" data-tab="issue" onclick="switchTab('issue')">
+        <span>📖</span> Issue Book
+      </a>
+      <a class="nav-link" data-tab="return" onclick="switchTab('return')">
+        <span>↩</span> Return Book
+      </a>
+      <a class="nav-link" data-tab="records" onclick="switchTab('records')">
+        <span>🗂</span> Records
+      </a>
+      <a class="nav-link" data-tab="automation" onclick="switchTab('automation')">
+        <span>⚙</span> Automation
+      </a>
+    </nav>
+    <div class="fine-legend">
+      <div class="legend-title">Fine Rate Chart</div>
+      <div class="legend-row"><span class="dot green"></span> On Time — ₹0</div>
+      <div class="legend-row"><span class="dot yellow"></span> 1–7 days — ₹2/day</div>
+      <div class="legend-row"><span class="dot orange"></span> 8–14 days — ₹5/day</div>
+      <div class="legend-row"><span class="dot red"></span> 15+ days — ₹10/day</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ── DASHBOARD TAB ── -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p class="page-sub">Overview of library activity & pending fines</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-total">
+          <div class="stat-icon">📋</div>
+          <div class="stat-val" id="s-total">—</div>
+          <div class="stat-label">Total Issues</div>
+        </div>
+        <div class="stat-card amber" id="stat-issued">
+          <div class="stat-icon">📚</div>
+          <div class="stat-val" id="s-issued">—</div>
+          <div class="stat-label">Currently Issued</div>
+        </div>
+        <div class="stat-card red" id="stat-overdue">
+          <div class="stat-icon">⚠</div>
+          <div class="stat-val" id="s-overdue">—</div>
+          <div class="stat-label">Overdue Books</div>
+        </div>
+        <div class="stat-card green" id="stat-returned">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="s-returned">—</div>
+          <div class="stat-label">Returned</div>
+        </div>
+        <div class="stat-card red-dark" id="stat-pending">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="s-pending">—</div>
+          <div class="stat-label">Pending Fines</div>
+        </div>
+        <div class="stat-card gold" id="stat-collected">
+          <div class="stat-icon">🏦</div>
+          <div class="stat-val" id="s-collected">—</div>
+          <div class="stat-label">Fines Collected</div>
+        </div>
+      </div>
+
+      <div class="section-title">Overdue Books at a Glance</div>
+      <div id="overdue-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Issue Code</th><th>Book</th><th>Member</th>
+              <th>Due Date</th><th>Days Overdue</th><th>Fine</th>
+            </tr>
+          </thead>
+          <tbody id="overdue-tbody">
+            <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── ISSUE BOOK TAB ── -->
+    <section id="tab-issue" class="tab">
+      <div class="page-header">
+        <h1>Issue a Book</h1>
+        <p class="page-sub">Assign a book to a library member</p>
+      </div>
+
+      <div class="card form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Member ID</label>
+            <select id="i-member">
+              <option value="">— Select Member —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Book</label>
+            <select id="i-book">
+              <option value="">— Select Book —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Issue Date</label>
+            <input type="date" id="i-date" />
+          </div>
+          <div class="form-group">
+            <label>Due Date <span class="muted">(auto: +14 days)</span></label>
+            <input type="date" id="i-due" readonly />
+          </div>
+        </div>
+
+        <div id="issue-preview" class="info-box hidden">
+          <div class="ib-title">Issue Preview</div>
+          <div class="ib-row"><span>Member:</span><strong id="ip-member">—</strong></div>
+          <div class="ib-row"><span>Book:</span><strong id="ip-book">—</strong></div>
+          <div class="ib-row"><span>Loan Period:</span><strong>14 days</strong></div>
+          <div class="ib-row"><span>Due Date:</span><strong id="ip-due">—</strong></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="issueBook()">
+          <span>📖</span> Issue Book
+        </button>
+      </div>
+
+      <div id="issue-result" class="result-box hidden"></div>
+    </section>
+
+    <!-- ── RETURN BOOK TAB ── -->
+    <section id="tab-return" class="tab">
+      <div class="page-header">
+        <h1>Return a Book</h1>
+        <p class="page-sub">Process book return and calculate fine automatically</p>
+      </div>
+
+      <div class="card form-card">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Issue Code</label>
+            <select id="r-issue-code">
+              <option value="">— Select Active Issue —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Return Date</label>
+            <input type="date" id="r-return-date" />
+          </div>
+          <div class="form-group">
+            <label>Fine Payment</label>
+            <select id="r-fine-paid">
+              <option value="0">Pending</option>
+              <option value="1">Paid Now</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fine-preview" class="fine-box hidden">
+          <div class="fine-header">
+            <span class="fine-icon" id="fp-icon">🕐</span>
+            <div>
+              <div class="fine-title" id="fp-title">Fine Preview</div>
+              <div class="fine-sub" id="fp-sub">—</div>
+            </div>
+          </div>
+          <div class="fine-details">
+            <div class="fd-row"><span>Issue Date:</span><strong id="fp-issue">—</strong></div>
+            <div class="fd-row"><span>Due Date:</span><strong id="fp-due">—</strong></div>
+            <div class="fd-row"><span>Return Date:</span><strong id="fp-return">—</strong></div>
+            <div class="fd-row overdue-row"><span>Days Overdue:</span><strong id="fp-days">0</strong></div>
+          </div>
+          <div class="fine-breakdown" id="fp-breakdown"></div>
+          <div class="fine-total">
+            Total Fine: <strong id="fp-total">₹0</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" onclick="returnBook()">
+          <span>↩</span> Process Return
+        </button>
+      </div>
+
+      <div id="return-result" class="result-box hidden"></div>
+    </section>
+
+    <!-- ── RECORDS TAB ── -->
+    <section id="tab-records" class="tab">
+      <div class="page-header">
+        <h1>All Records</h1>
+        <p class="page-sub">Complete issue history with fine status</p>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterRecords('all', this)">All</button>
+        <button class="filter-btn" onclick="filterRecords('issued', this)">Issued</button>
+        <button class="filter-btn" onclick="filterRecords('overdue', this)">Overdue</button>
+        <button class="filter-btn" onclick="filterRecords('returned', this)">Returned</button>
+        <input type="text" class="search-input" id="search-input" placeholder="🔍 Search by name, book, code…" oninput="filterTable()" />
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th><th>Book</th><th>Member</th>
+              <th>Issue Date</th><th>Due Date</th><th>Return Date</th>
+              <th>Days Overdue</th><th>Fine</th><th>Paid</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody">
+            <tr><td colspan="10" class="loading-row">Loading records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── AUTOMATION TAB ── -->
+    <section id="tab-automation" class="tab">
+      <div class="page-header">
+        <h1>Automation</h1>
+        <p class="page-sub">Auto-sync overdue status and recalculate fines for all records</p>
+      </div>
+
+      <div class="card automation-card">
+        <div class="auto-icon">⚙</div>
+        <h2>Daily Fine Automation</h2>
+        <p>This triggers the backend automation script which:</p>
+        <ul class="auto-list">
+          <li>✔ Marks all past-due books as <strong>Overdue</strong></li>
+          <li>✔ Recalculates overdue days from today's date</li>
+          <li>✔ Updates fine amounts using the tiered rate system</li>
+          <li>✔ Logs results for audit purposes</li>
+        </ul>
+
+        <div class="cron-box">
+          <div class="cron-title">CRON Job (run daily at midnight)</div>
+          <code>0 0 * * * php /var/www/html/library-fine-calculator/php/automation.php</code>
+        </div>
+
+        <button class="btn btn-primary" onclick="runAutomation()">
+          <span>▶</span> Run Automation Now
+        </button>
+      </div>
+
+      <div id="auto-log" class="auto-log hidden"></div>
+    </section>
+
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
